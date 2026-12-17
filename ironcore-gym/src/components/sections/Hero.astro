@@ -1,0 +1,327 @@
+---
+import { Picture } from 'astro:assets';
+import Button from '@/components/ui/Button.astro';
+import background from '@/assets/gym/no-excuses.webp';
+import { site, stats } from '@/data/site';
+
+const pad = (h: number) => `${String(h).padStart(2, '0')}:00`;
+const weekdays = site.hours[0];
+---
+
+<section class="hero grain" aria-labelledby="hero-title">
+  <div class="hero-bg">
+    <Picture
+      src={background}
+      alt=""
+      formats={['avif', 'webp']}
+      fallbackFormat="webp"
+      widths={[960, 1280, background.width]}
+      sizes="(max-width: 759px) 400vw, 100vw"
+      loading="eager"
+      fetchpriority="high"
+    />
+  </div>
+
+  <div class="container inner">
+    <div class="meta mono">
+      <span>Est. {site.founded} — {site.address.city}, PE</span>
+      <span class="status" data-status data-hours={JSON.stringify(site.hours)} data-tz={site.timeZone}>
+        <span class="dot" aria-hidden="true"></span>
+        <span data-status-text>{weekdays.label} · {pad(weekdays.open)}–{pad(weekdays.close)}</span>
+      </span>
+    </div>
+
+    <h1 id="hero-title" class="title display">
+      <span class="line"><span>Forja</span></span>
+      <span class="line"><span class="outline-text">tu propio</span></span>
+      <span class="line"><span class="accent">límite.</span></span>
+    </h1>
+
+    <div class="bottom">
+      <p class="lead">
+        Entrenamiento de fuerza y acondicionamiento con coaches que miden, corrigen y programan cada semana. Sin
+        máquinas olvidadas en una esquina: aquí cada sesión tiene un objetivo.
+      </p>
+      <div class="actions">
+        <Button href="#contacto" size="lg">Primera clase gratis</Button>
+        <Button href="#horario" variant="ghost" size="lg">Ver horario</Button>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <dl class="stats">
+      {
+        stats.map((stat, i) => (
+          <div class="stat" data-reveal style={`--delay: ${i}`}>
+            <dt class="mono">{stat.label}</dt>
+            <dd class="display">
+              {stat.value}
+              {stat.unit && <span class="unit">{stat.unit}</span>}
+            </dd>
+          </div>
+        ))
+      }
+    </dl>
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    min-height: 100svh;
+    padding-top: calc(var(--header-h) + clamp(2rem, 5vw, 4rem));
+    padding-bottom: clamp(2rem, 4vw, 3rem);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 3rem;
+    overflow: hidden;
+    background: var(--ink);
+    isolation: isolate;
+  }
+
+  /* Foto de fondo. El contenido va por encima. */
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+  }
+
+  .hero-bg :global(picture) {
+    display: block;
+    height: 100%;
+  }
+
+  .hero-bg :global(img) {
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    object-fit: cover;
+    object-position: 30% 50%;
+  }
+
+  /* Velo oscuro: el texto se lee a la izquierda y la foto se funde abajo. */
+  .hero-bg::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(to bottom, rgb(11 11 12 / 0.55), transparent 22%, transparent 55%, var(--ink-2) 96%),
+      linear-gradient(to right, rgb(11 11 12 / 0.82), rgb(11 11 12 / 0.5) 45%, rgb(11 11 12 / 0.1) 75%);
+  }
+
+  .inner {
+    position: relative;
+    display: grid;
+    gap: 2.5rem;
+  }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 1rem;
+    color: var(--bone-2);
+  }
+
+  .status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    color: var(--bone-2);
+  }
+
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--muted);
+  }
+
+  .status[data-open='true'] .dot {
+    background: var(--volt);
+    box-shadow: 0 0 0 0 rgb(214 255 58 / 0.6);
+    animation: pulse 2s infinite;
+  }
+
+  .status[data-open='false'] .dot {
+    background: var(--alert);
+  }
+
+  @keyframes pulse {
+    70% {
+      box-shadow: 0 0 0 10px rgb(214 255 58 / 0);
+    }
+    100% {
+      box-shadow: 0 0 0 0 rgb(214 255 58 / 0);
+    }
+  }
+
+  .title {
+    position: relative;
+    z-index: 1;
+    font-size: var(--step-5);
+    line-height: 0.84;
+  }
+
+  .line {
+    display: block;
+    overflow: hidden;
+    padding-block: 0.14em 0.04em;
+    margin-top: -0.14em;
+  }
+
+  .line > span {
+    display: inline-block;
+    animation: rise 1.1s var(--ease) both;
+  }
+
+  .line:nth-child(2) > span {
+    animation-delay: 0.08s;
+    -webkit-text-stroke-width: 2px;
+  }
+
+  .line:nth-child(3) > span {
+    animation-delay: 0.16s;
+  }
+
+  @keyframes rise {
+    from {
+      transform: translateY(105%);
+    }
+  }
+
+  .bottom {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    gap: 2rem;
+    align-items: end;
+  }
+
+  .lead {
+    max-width: 46ch;
+    font-size: var(--step-1);
+    line-height: 1.45;
+    color: var(--bone-2);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.85rem;
+  }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    border-top: 1px solid var(--line);
+  }
+
+  .stat {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 0.5rem;
+    padding: 1.5rem 1rem 0 0;
+  }
+
+  .stat + .stat {
+    padding-left: 1rem;
+    border-left: 1px solid var(--line-soft);
+  }
+
+  .stat:nth-child(3) {
+    border-left: 0;
+    padding-left: 0;
+  }
+
+  .stat dt {
+    color: var(--bone-2);
+  }
+
+  .stat dd {
+    font-size: var(--step-3);
+  }
+
+  .unit {
+    color: var(--volt);
+    font-size: 0.5em;
+    margin-left: 0.1em;
+    vertical-align: top;
+  }
+
+  @media (min-width: 760px) {
+    .stats {
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    .stat:nth-child(3) {
+      padding-left: 1rem;
+      border-left: 1px solid var(--line-soft);
+    }
+
+    .bottom {
+      grid-template-columns: 1fr auto;
+    }
+  }
+
+  @media (max-width: 759px) {
+    /* La foto ocupa solo la primera pantalla y se recorta hacia la barra y la
+       mancuerna: el mural quedaría justo detrás del título. */
+    .hero-bg {
+      bottom: auto;
+      height: 100svh;
+    }
+
+    .hero-bg :global(img) {
+      object-position: 92% 50%;
+    }
+
+    .hero-bg::after {
+      background: linear-gradient(to bottom, rgb(11 11 12 / 0.6), rgb(11 11 12 / 0.5) 45%, var(--ink) 98%);
+    }
+  }
+</style>
+
+<script>
+  type Hours = { days: number[]; open: number; close: number };
+
+  const el = document.querySelector<HTMLElement>('[data-status]');
+  if (el) {
+    const hours = JSON.parse(el.dataset.hours ?? '[]') as Hours[];
+    const parts = new Intl.DateTimeFormat('en-US', {
+      timeZone: el.dataset.tz,
+      weekday: 'short',
+      hour: 'numeric',
+      minute: 'numeric',
+      hourCycle: 'h23',
+    }).formatToParts(new Date());
+    const part = (type: string) => parts.find((p) => p.type === type)?.value ?? '';
+
+    const day = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(part('weekday'));
+    const now = Number(part('hour')) + Number(part('minute')) / 60;
+    const dayNames = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+    const fmt = (h: number) => `${String(h).padStart(2, '0')}:00`;
+    const forDay = (d: number) => hours.find((h) => h.days.includes(d));
+
+    const today = forDay(day);
+    const isOpen = !!today && now >= today.open && now < today.close;
+    let text = '';
+
+    if (isOpen && today) {
+      text = `Abierto ahora · cierra ${fmt(today.close)}`;
+    } else {
+      for (let offset = 0; offset < 7; offset++) {
+        const next = forDay((day + offset) % 7);
+        if (!next || (offset === 0 && now >= next.open)) continue;
+        const when = offset === 0 ? 'hoy' : offset === 1 ? 'mañana' : `el ${dayNames[(day + offset) % 7]}`;
+        text = `Cerrado · abre ${when} ${fmt(next.open)}`;
+        break;
+      }
+    }
+
+    el.dataset.open = String(isOpen);
+    el.querySelector('[data-status-text]')!.textContent = text;
+  }
+</script>

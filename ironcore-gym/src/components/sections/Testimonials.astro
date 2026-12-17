@@ -1,0 +1,104 @@
+---
+import SectionHeading from '@/components/ui/SectionHeading.astro';
+import { testimonials } from '@/data/testimonials';
+---
+
+<section id="resultados" class="section section--light" aria-labelledby="resultados-title">
+  <div class="container">
+    <SectionHeading index="06" label="Resultados" id="resultados-title">
+      Los números <br />no mienten
+    </SectionHeading>
+
+    <ul role="list" class="grid">
+      {
+        testimonials.map((t, i) => (
+          <li class="item" data-reveal style={`--delay: ${i}`}>
+            <figure>
+              <p class="metric display">{t.metric}</p>
+              <p class="metric-label mono">{t.metricLabel}</p>
+              <blockquote>
+                <p>“{t.quote}”</p>
+              </blockquote>
+              <figcaption>
+                <span class="who">{t.name}</span>
+                <span class="detail mono">{t.detail}</span>
+              </figcaption>
+            </figure>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .grid {
+    display: grid;
+    border-top: 2px solid var(--ink);
+  }
+
+  .item {
+    padding: 2.5rem 0;
+    border-bottom: 1px solid var(--bone-2);
+  }
+
+  figure {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  .metric {
+    font-size: clamp(4rem, 9vw, 7rem);
+    line-height: 0.85;
+  }
+
+  .metric-label {
+    display: inline-block;
+    align-self: flex-start;
+    margin-top: 0.85rem;
+    padding: 0.3rem 0.6rem;
+    background: var(--ink);
+    color: var(--volt);
+    border-radius: 999px;
+  }
+
+  blockquote {
+    flex: 1;
+    margin-top: 2rem;
+    font-size: var(--step-1);
+    line-height: 1.45;
+    font-weight: 500;
+  }
+
+  figcaption {
+    display: grid;
+    gap: 0.2rem;
+    margin-top: 2rem;
+  }
+
+  .who {
+    font-weight: 700;
+  }
+
+  .detail {
+    color: var(--muted-dark);
+  }
+
+  @media (min-width: 900px) {
+    .grid {
+      grid-template-columns: repeat(3, 1fr);
+      border-bottom: 1px solid var(--bone-2);
+    }
+
+    .item {
+      padding: 3rem 2.5rem 3rem 0;
+      border-bottom: 0;
+    }
+
+    .item + .item {
+      padding-left: 2.5rem;
+      border-left: 1px solid var(--bone-2);
+    }
+  }
+</style>

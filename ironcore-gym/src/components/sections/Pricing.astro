@@ -1,0 +1,279 @@
+---
+import SectionHeading from '@/components/ui/SectionHeading.astro';
+import Button from '@/components/ui/Button.astro';
+import { plans, ANNUAL_DISCOUNT } from '@/data/plans';
+
+const money = (n: number) => n.toLocaleString('es-PE');
+const discountPct = Math.round(ANNUAL_DISCOUNT * 100);
+
+const priced = plans.map((plan) => {
+  const annualMonthly = Math.round(plan.monthly * (1 - ANNUAL_DISCOUNT));
+  const annualTotal = annualMonthly * 12;
+  return {
+    ...plan,
+    annualMonthly,
+    monthlyNote: 'Pago mes a mes · sin permanencia',
+    annualNote: `S/ ${money(annualTotal)} al año · ahorras S/ ${money(plan.monthly * 12 - annualTotal)}`,
+  };
+});
+---
+
+<section id="planes" class="section section--alt" aria-labelledby="planes-title">
+  <div class="container">
+    <SectionHeading
+      index="05"
+      label="Membresías"
+      id="planes-title"
+      intro="Sin matrícula, sin letra pequeña. Cambia de plan o cancela cuando quieras."
+    >
+      Invierte en <span class="accent">ti</span>, no en excusas
+    </SectionHeading>
+
+    <div class="billing" role="group" aria-label="Periodo de facturación" data-billing>
+      <button type="button" aria-pressed="true" data-period="monthly">Mensual</button>
+      <button type="button" aria-pressed="false" data-period="annual">
+        Anual <span class="save mono">−{discountPct}%</span>
+      </button>
+    </div>
+
+    <ul role="list" class="plans">
+      {
+        priced.map((plan, i) => (
+          <li class:list={['plan', { featured: plan.featured }]} data-reveal style={`--delay: ${i}`}>
+            {plan.featured && <span class="badge mono">Más elegido</span>}
+            <h3 class="plan-name display">{plan.name}</h3>
+            <p class="pitch">{plan.pitch}</p>
+
+            <p class="price" aria-live="polite">
+              <span class="currency">S/</span>
+              <span class="amount display" data-price data-monthly={plan.monthly} data-annual={plan.annualMonthly}>
+                {plan.monthly}
+              </span>
+              <span class="per">/mes</span>
+            </p>
+            <p class="note mono" data-note data-monthly={plan.monthlyNote} data-annual={plan.annualNote}>
+              {plan.monthlyNote}
+            </p>
+
+            <ul role="list" class="features">
+              {plan.features.map((f) => (
+                <li class:list={[{ off: !f.included }]}>
+                  <svg viewBox="0 0 16 16" aria-hidden="true">
+                    {f.included ? (
+                      <path d="M3 8.5l3.2 3L13 4.5" fill="none" stroke="currentColor" stroke-width="2" />
+                    ) : (
+                      <path d="M4 8h8" fill="none" stroke="currentColor" stroke-width="2" />
+                    )}
+                  </svg>
+                  <span>
+                    {f.label}
+                    {!f.included && <span class="sr-only"> (no incluido)</span>}
+                  </span>
+                </li>
+              ))}
+            </ul>
+
+            <Button
+              href="#contacto"
+              variant={plan.featured ? 'ink' : 'ghost'}
+              class="plan-cta"
+              data-pick-plan={plan.id}
+            >
+              Empezar con {plan.name}
+            </Button>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .billing {
+    display: inline-flex;
+    padding: 4px;
+    margin-bottom: 2.5rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+  }
+
+  .billing button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.7rem 1.3rem;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: var(--step--1);
+    color: var(--muted);
+    transition:
+      background-color 0.3s var(--ease),
+      color 0.3s var(--ease);
+  }
+
+  .billing [aria-pressed='true'] {
+    background: var(--bone);
+    color: var(--ink);
+  }
+
+  .save {
+    padding: 0.15rem 0.4rem;
+    border-radius: 999px;
+    background: var(--volt);
+    color: var(--ink);
+    font-size: 0.65rem;
+  }
+
+  .plans {
+    display: grid;
+    gap: 1.25rem;
+    align-items: stretch;
+  }
+
+  .plan {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: clamp(1.75rem, 3vw, 2.5rem);
+    background: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+  }
+
+  .plan.featured {
+    background: var(--volt);
+    color: var(--ink);
+    border-color: var(--volt);
+  }
+
+  .badge {
+    position: absolute;
+    top: 1.5rem;
+    right: 1.5rem;
+    padding: 0.35rem 0.7rem;
+    background: var(--ink);
+    color: var(--volt);
+    border-radius: 999px;
+  }
+
+  .plan-name {
+    font-size: var(--step-3);
+  }
+
+  .pitch {
+    margin-top: 0.75rem;
+    color: var(--muted);
+    min-height: 3.2em;
+  }
+
+  .featured .pitch,
+  .featured .note,
+  .featured .per,
+  .featured .currency {
+    color: rgb(11 11 12 / 0.7);
+  }
+
+  .price {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.35rem;
+    margin-top: 2rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .featured .price {
+    border-color: rgb(11 11 12 / 0.2);
+  }
+
+  .currency {
+    font-family: var(--font-mono);
+    margin-top: 0.6rem;
+    color: var(--muted);
+  }
+
+  .amount {
+    font-size: clamp(4rem, 8vw, 6rem);
+    line-height: 0.85;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .per {
+    align-self: flex-end;
+    color: var(--muted);
+  }
+
+  .note {
+    margin-top: 0.9rem;
+    color: var(--muted);
+    text-transform: none;
+    letter-spacing: 0.02em;
+    min-height: 1.6em;
+  }
+
+  .features {
+    display: grid;
+    gap: 0.75rem;
+    margin: 2rem 0 2.5rem;
+    flex: 1;
+  }
+
+  .features li {
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-start;
+  }
+
+  .features svg {
+    flex: 0 0 16px;
+    margin-top: 0.3em;
+    color: var(--volt);
+  }
+
+  .featured .features svg {
+    color: var(--ink);
+  }
+
+  .features .off {
+    color: var(--muted-dark);
+    text-decoration: line-through;
+    text-decoration-color: var(--line);
+  }
+
+  .features .off svg {
+    color: var(--muted-dark);
+  }
+
+  .plan :global(.plan-cta) {
+    width: 100%;
+  }
+
+  @media (min-width: 960px) {
+    .plans {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .plan.featured {
+      margin-block: -1.5rem;
+      padding-block: calc(clamp(1.75rem, 3vw, 2.5rem) + 1.5rem);
+    }
+  }
+</style>
+
+<script>
+  const group = document.querySelector<HTMLElement>('[data-billing]');
+
+  if (group) {
+    const buttons = group.querySelectorAll<HTMLButtonElement>('[data-period]');
+
+    buttons.forEach((button) => {
+      button.addEventListener('click', () => {
+        const period = button.dataset.period as 'monthly' | 'annual';
+        buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
+        document.querySelectorAll<HTMLElement>('[data-price], [data-note]').forEach((el) => {
+          el.textContent = el.dataset[period] ?? '';
+        });
+      });
+    });
+  }
+</script>

@@ -1,0 +1,163 @@
+---
+import SectionHeading from '@/components/ui/SectionHeading.astro';
+import { coaches } from '@/data/coaches';
+
+const initials = (name: string) =>
+  name
+    .split(' ')
+    .map((part) => part[0])
+    .join('');
+---
+
+<section id="coaches" class="section" aria-labelledby="coaches-title">
+  <div class="container">
+    <SectionHeading
+      index="04"
+      label="Coaches"
+      id="coaches-title"
+      intro="Certificados, con años en la sala y obsesionados con la técnica. Te conocen por tu nombre."
+    >
+      Gente que <span class="accent">sabe</span> lo que hace
+    </SectionHeading>
+
+    <ul role="list" class="grid">
+      {
+        coaches.map((coach, i) => (
+          <li class="card" data-reveal style={`--delay: ${i}; --i: ${i}`}>
+            <div class="portrait" aria-hidden="true">
+              <span class="initials display">{initials(coach.name)}</span>
+              <span class="years mono">{coach.years} años</span>
+              <p class="quote">“{coach.quote}”</p>
+            </div>
+            <div class="info">
+              <h3 class="name">{coach.name}</h3>
+              <p class="role mono">{coach.role}</p>
+              <ul role="list" class="creds">
+                {coach.credentials.map((c) => (
+                  <li class="mono">{c}</li>
+                ))}
+              </ul>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .grid {
+    display: grid;
+    gap: 2rem 1.25rem;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  }
+
+  .portrait {
+    position: relative;
+    aspect-ratio: 4 / 5;
+    border-radius: var(--radius);
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+    background:
+      repeating-linear-gradient(-45deg, transparent 0 14px, rgb(255 255 255 / 0.025) 14px 15px),
+      radial-gradient(circle at calc(30% + var(--i) * 15%) 25%, #26262b, var(--ink-3) 70%);
+    border: 1px solid var(--line-soft);
+    transition:
+      background-color 0.5s var(--ease),
+      border-color 0.5s var(--ease);
+  }
+
+  .portrait::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--volt);
+    clip-path: circle(0% at 50% 100%);
+    transition: clip-path 0.7s var(--ease);
+  }
+
+  .initials {
+    position: relative;
+    font-size: clamp(6rem, 12vw, 9rem);
+    color: transparent;
+    -webkit-text-stroke: 1.5px var(--volt);
+    transition:
+      color 0.5s var(--ease),
+      -webkit-text-stroke-color 0.5s var(--ease),
+      transform 0.7s var(--ease);
+  }
+
+  .years {
+    position: absolute;
+    top: 1rem;
+    left: 1rem;
+    padding: 0.3rem 0.6rem;
+    background: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    color: var(--bone-2);
+  }
+
+  .quote {
+    position: absolute;
+    left: 1rem;
+    right: 1rem;
+    bottom: 1rem;
+    font-size: var(--step--1);
+    font-weight: 500;
+    line-height: 1.35;
+    color: var(--ink);
+    opacity: 0;
+    transform: translateY(10px);
+    transition:
+      opacity 0.4s var(--ease),
+      transform 0.5s var(--ease);
+  }
+
+  .card:hover .portrait::before {
+    clip-path: circle(150% at 50% 100%);
+  }
+
+  .card:hover .initials {
+    color: var(--ink);
+    -webkit-text-stroke-color: var(--ink);
+    transform: translateY(-12%);
+  }
+
+  .card:hover .quote {
+    opacity: 1;
+    transform: none;
+    transition-delay: 0.15s;
+  }
+
+  .info {
+    padding-top: 1.25rem;
+  }
+
+  .name {
+    font-size: var(--step-1);
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  .role {
+    color: var(--volt);
+    margin-top: 0.35rem;
+  }
+
+  .creds {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 1rem;
+  }
+
+  .creds li {
+    padding: 0.3rem 0.55rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    color: var(--muted);
+    font-size: 0.65rem;
+  }
+</style>

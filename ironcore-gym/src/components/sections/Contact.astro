@@ -1,0 +1,406 @@
+---
+import Button from '@/components/ui/Button.astro';
+import { plans } from '@/data/plans';
+import { site } from '@/data/site';
+
+const goals = ['Bajar de peso', 'Ganar fuerza y músculo', 'Mejorar mi condición física', 'Recuperar movilidad', 'Otro'];
+const slots = ['Mañana', 'Mediodía', 'Noche'];
+const included = ['Evaluación física de 20 min', 'Recorrido por el local', 'Una clase del horario a tu elección'];
+---
+
+<section id="contacto" class="contact" aria-labelledby="contacto-title">
+  <div class="container layout">
+    <div class="pitch">
+      <p class="mono kicker">(08) — Clase de prueba</p>
+      <h2 id="contacto-title" class="display title" data-reveal>
+        Tu primera clase va por nuestra cuenta.
+      </h2>
+      <ul role="list" class="included">
+        {
+          included.map((item, i) => (
+            <li data-reveal style={`--delay: ${i + 1}`}>
+              <span class="mono">0{i + 1}</span>
+              {item}
+            </li>
+          ))
+        }
+      </ul>
+      <p class="direct">
+        ¿Prefieres hablar ya? <a href={`tel:${site.contact.phone.replace(/\s/g, '')}`}>{site.contact.phone}</a>
+      </p>
+    </div>
+
+    <div class="card">
+      <form class="form" method="post" novalidate data-contact-form>
+        <div class="field">
+          <label for="f-name">Nombre completo</label>
+          <input id="f-name" name="name" type="text" autocomplete="name" required aria-describedby="e-name" />
+          <p class="error" id="e-name" data-error-for="name">Cuéntanos cómo te llamas.</p>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label for="f-phone">WhatsApp</label>
+            <input
+              id="f-phone"
+              name="phone"
+              type="tel"
+              inputmode="tel"
+              autocomplete="tel"
+              pattern="^\+?[\d\s]{9,15}$"
+              placeholder="976 543 210"
+              required
+              aria-describedby="e-phone"
+            />
+            <p class="error" id="e-phone" data-error-for="phone">Ingresa un número válido de 9 dígitos.</p>
+          </div>
+          <div class="field">
+            <label for="f-email">Correo <span class="optional">(opcional)</span></label>
+            <input id="f-email" name="email" type="email" autocomplete="email" aria-describedby="e-email" />
+            <p class="error" id="e-email" data-error-for="email">Revisa el formato del correo.</p>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label for="f-goal">Tu objetivo</label>
+            <select id="f-goal" name="goal" required aria-describedby="e-goal">
+              <option value="" selected disabled>Selecciona una opción</option>
+              {goals.map((g) => <option>{g}</option>)}
+            </select>
+            <p class="error" id="e-goal" data-error-for="goal">Elige un objetivo.</p>
+          </div>
+          <div class="field">
+            <label for="f-plan">Plan de interés</label>
+            <select id="f-plan" name="plan" data-plan-select>
+              <option value="">Aún no lo sé</option>
+              {plans.map((p) => <option value={p.id}>{p.name}</option>)}
+            </select>
+          </div>
+        </div>
+
+        <fieldset class="field slots">
+          <legend>Horario preferido</legend>
+          <div class="chips">
+            {
+              slots.map((slot, i) => (
+                <label class="chip">
+                  <input type="radio" name="slot" value={slot} checked={i === 2} />
+                  <span>{slot}</span>
+                </label>
+              ))
+            }
+          </div>
+        </fieldset>
+
+        <Button type="submit" size="lg" class="submit">Reservar clase gratis</Button>
+        <p class="legal mono">Solo usamos tus datos para coordinar tu clase.</p>
+      </form>
+
+      <div class="success" role="status" aria-live="polite" data-success hidden tabindex="-1">
+        <svg viewBox="0 0 48 48" aria-hidden="true">
+          <circle cx="24" cy="24" r="22" fill="none" stroke="currentColor" stroke-width="2"></circle>
+          <path d="M14 24.5l6.5 6.5L34 17" fill="none" stroke="currentColor" stroke-width="3"></path>
+        </svg>
+        <p class="display success-title">¡Listo<span data-success-name></span>!</p>
+        <p>Te escribiremos por WhatsApp en menos de 24 horas para confirmar día y hora de tu clase.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .contact {
+    position: relative;
+    padding-block: var(--section-y);
+    background: var(--volt);
+    color: var(--ink);
+    color-scheme: light;
+  }
+
+  .contact :global(::selection) {
+    background: var(--ink);
+    color: var(--volt);
+  }
+
+  .layout {
+    display: grid;
+    gap: 3rem;
+    align-items: start;
+  }
+
+  .kicker {
+    margin-bottom: 1.5rem;
+  }
+
+  .title {
+    font-size: var(--step-4);
+  }
+
+  .included {
+    margin-top: 2.5rem;
+    border-top: 2px solid var(--ink);
+  }
+
+  .included li {
+    display: flex;
+    gap: 1.25rem;
+    align-items: baseline;
+    padding: 1rem 0;
+    border-bottom: 1px solid rgb(11 11 12 / 0.2);
+    font-size: var(--step-1);
+    font-weight: 600;
+  }
+
+  .direct {
+    margin-top: 2rem;
+    font-weight: 500;
+  }
+
+  .direct a {
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .card {
+    padding: clamp(1.5rem, 4vw, 3rem);
+    background: var(--ink);
+    color: var(--bone);
+    border-radius: var(--radius);
+    color-scheme: dark;
+  }
+
+  .form {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .row {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .field {
+    display: grid;
+    gap: 0.5rem;
+    border: 0;
+    padding: 0;
+    min-width: 0;
+  }
+
+  label,
+  legend {
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  legend {
+    margin-bottom: 0.5rem;
+  }
+
+  .optional {
+    text-transform: none;
+    letter-spacing: 0;
+    opacity: 0.7;
+  }
+
+  input:not([type='radio']),
+  select {
+    width: 100%;
+    padding: 0.9rem 0;
+    background: transparent;
+    border: 0;
+    border-bottom: 1.5px solid var(--line);
+    border-radius: 0;
+    font-size: var(--step-0);
+    transition: border-color 0.3s var(--ease);
+  }
+
+  select {
+    appearance: none;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%238e8a82' stroke-width='1.5'/%3E%3C/svg%3E")
+      no-repeat right 0.25rem center / 12px;
+    padding-right: 1.5rem;
+  }
+
+  select option {
+    background: var(--ink-2);
+    color: var(--bone);
+  }
+
+  input::placeholder {
+    color: var(--muted-dark);
+  }
+
+  input:focus,
+  select:focus {
+    outline: none;
+    border-color: var(--volt);
+  }
+
+  input:focus-visible,
+  select:focus-visible {
+    outline: none;
+  }
+
+  [aria-invalid='true'] {
+    border-color: var(--alert) !important;
+  }
+
+  .error {
+    display: none;
+    font-size: var(--step--1);
+    color: var(--alert);
+  }
+
+  [aria-invalid='true'] + .error {
+    display: block;
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .chip {
+    position: relative;
+    font-family: var(--font-body);
+    font-size: var(--step--1);
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--bone-2);
+    cursor: pointer;
+  }
+
+  .chip input {
+    position: absolute;
+    opacity: 0;
+    inset: 0;
+    cursor: pointer;
+  }
+
+  .chip span {
+    display: inline-block;
+    padding: 0.6rem 1.1rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    transition:
+      background-color 0.25s var(--ease),
+      color 0.25s var(--ease),
+      border-color 0.25s var(--ease);
+  }
+
+  .chip input:checked + span {
+    background: var(--volt);
+    border-color: var(--volt);
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .chip input:focus-visible + span {
+    outline: 2px solid var(--volt);
+    outline-offset: 3px;
+  }
+
+  .form :global(.submit) {
+    width: 100%;
+    margin-top: 0.75rem;
+  }
+
+  .legal {
+    text-align: center;
+    color: var(--muted);
+    text-transform: none;
+    letter-spacing: 0.02em;
+  }
+
+  .success {
+    display: grid;
+    justify-items: start;
+    gap: 1.25rem;
+    padding-block: 2rem;
+    outline: none;
+  }
+
+  .success svg {
+    width: 56px;
+    color: var(--volt);
+  }
+
+  .success-title {
+    font-size: var(--step-3);
+  }
+
+  .success p:last-child {
+    color: var(--bone-2);
+    max-width: 40ch;
+  }
+
+  @media (min-width: 640px) {
+    .row {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  @media (min-width: 1000px) {
+    .layout {
+      grid-template-columns: 1fr 1.05fr;
+      gap: 5rem;
+    }
+
+    .pitch {
+      position: sticky;
+      top: calc(var(--header-h) + 2rem);
+    }
+  }
+</style>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-contact-form]');
+  const success = document.querySelector<HTMLElement>('[data-success]');
+  const planSelect = document.querySelector<HTMLSelectElement>('[data-plan-select]');
+
+  document.querySelectorAll<HTMLElement>('[data-pick-plan]').forEach((link) => {
+    link.addEventListener('click', () => {
+      if (planSelect) planSelect.value = link.dataset.pickPlan ?? '';
+    });
+  });
+
+  if (form && success) {
+    const fields = [...form.querySelectorAll<HTMLInputElement | HTMLSelectElement>('input:not([type="radio"]), select')];
+
+    const validate = (field: HTMLInputElement | HTMLSelectElement) => {
+      const valid = field.checkValidity();
+      field.setAttribute('aria-invalid', String(!valid));
+      return valid;
+    };
+
+    fields.forEach((field) => {
+      field.addEventListener('blur', () => field.value && validate(field));
+      field.addEventListener('input', () => {
+        if (field.getAttribute('aria-invalid') === 'true') validate(field);
+      });
+    });
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const invalid = fields.filter((field) => !validate(field));
+
+      if (invalid.length) {
+        invalid[0].focus();
+        return;
+      }
+
+      const name = String(new FormData(form).get('name') ?? '').trim().split(' ')[0];
+      success.querySelector('[data-success-name]')!.textContent = name ? `, ${name}` : '';
+      form.hidden = true;
+      success.hidden = false;
+      success.focus();
+    });
+  }
+</script>

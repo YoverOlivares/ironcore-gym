@@ -1,0 +1,54 @@
+---
+import { site } from '@/data/site';
+import { plans } from '@/data/plans';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const { title = site.title, description = site.description } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+
+const dayCodes = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
+const pad = (h: number) => `${String(h).padStart(2, '0')}:00`;
+const prices = plans.map((p) => p.monthly);
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ExerciseGym',
+  name: site.name,
+  description,
+  url: canonical.href,
+  telephone: site.contact.phone,
+  email: site.contact.email,
+  priceRange: `S/ ${Math.min(...prices)} - S/ ${Math.max(...prices)}`,
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: site.address.street,
+    addressLocality: site.address.city,
+    addressRegion: site.address.region,
+    addressCountry: site.address.country,
+  },
+  openingHours: site.hours.map(
+    (h) => `${h.days.map((d) => dayCodes[d]).join(',')} ${pad(h.open)}-${pad(h.close)}`,
+  ),
+  sameAs: site.socials.map((s) => s.href),
+};
+---
+
+<title>{title}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={canonical} />
+
+<meta property="og:type" content="website" />
+<meta property="og:locale" content="es_PE" />
+<meta property="og:site_name" content={site.name} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} />
+<meta name="twitter:card" content="summary" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+
+<script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />

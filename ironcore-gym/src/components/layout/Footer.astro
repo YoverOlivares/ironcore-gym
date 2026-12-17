@@ -1,0 +1,196 @@
+---
+import Logo from '@/components/ui/Logo.astro';
+import { site, nav } from '@/data/site';
+
+const year = new Date().getFullYear();
+const pad = (h: number) => `${String(h).padStart(2, '0')}:00`;
+---
+
+<footer class="footer">
+  <div class="container">
+    <div class="grid">
+      <div class="col brand-col">
+        <Logo />
+        <p class="tagline">Fuerza, método y comunidad desde {site.founded}.</p>
+      </div>
+
+      <div class="col">
+        <h2 class="mono title">Visítanos</h2>
+        <address>
+          {site.address.street}<br />
+          {site.address.city}, Perú
+        </address>
+      </div>
+
+      <div class="col">
+        <h2 class="mono title">Horario</h2>
+        <dl class="hours">
+          {
+            site.hours.map((h) => (
+              <div>
+                <dt>{h.label}</dt>
+                <dd class="mono">
+                  {pad(h.open)}–{pad(h.close)}
+                </dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+
+      <div class="col">
+        <h2 class="mono title">Contacto</h2>
+        <ul role="list" class="list">
+          <li><a href={`tel:${site.contact.phone.replace(/\s/g, '')}`}>{site.contact.phone}</a></li>
+          <li><a href={site.contact.whatsapp} target="_blank" rel="noopener noreferrer">WhatsApp ↗</a></li>
+          <li><a href={`mailto:${site.contact.email}`}>{site.contact.email}</a></li>
+        </ul>
+      </div>
+
+      <div class="col">
+        <h2 class="mono title">Síguenos</h2>
+        <ul role="list" class="list">
+          {
+            site.socials.map((s) => (
+              <li>
+                <a href={s.href} target="_blank" rel="noopener noreferrer">
+                  {s.label} ↗
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+
+    <nav class="sitemap" aria-label="Secciones">
+      <ul role="list">
+        {nav.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
+      </ul>
+      <a href="#contenido" class="mono top">Volver arriba ↑</a>
+    </nav>
+  </div>
+
+  <p class="wordmark display" aria-hidden="true">Ironcore</p>
+
+  <div class="container legal mono">
+    <span>© {year} {site.name}</span>
+    <span>Hecho en Cajamarca, Perú</span>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    position: relative;
+    background: var(--ink);
+    border-top: 1px solid var(--line-soft);
+    padding-top: clamp(4rem, 8vw, 6rem);
+    overflow: hidden;
+  }
+
+  .grid {
+    display: grid;
+    gap: 2.5rem;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  }
+
+  .brand-col {
+    grid-column: 1 / -1;
+  }
+
+  .tagline {
+    margin-top: 1rem;
+    color: var(--muted);
+    max-width: 28ch;
+  }
+
+  .title {
+    color: var(--muted);
+    margin-bottom: 1rem;
+    font-weight: 400;
+  }
+
+  address {
+    font-style: normal;
+    line-height: 1.7;
+  }
+
+  .hours div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 0.3rem;
+    border-bottom: 1px solid var(--line-soft);
+  }
+
+  .hours dd {
+    font-size: var(--step--1);
+    color: var(--bone-2);
+  }
+
+  .list {
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .list a,
+  .sitemap a {
+    transition: color 0.25s var(--ease);
+  }
+
+  .list a:hover,
+  .sitemap a:hover {
+    color: var(--volt);
+  }
+
+  .sitemap {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    margin-top: 4rem;
+    padding-block: 1.5rem;
+    border-block: 1px solid var(--line-soft);
+  }
+
+  .sitemap ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 2rem;
+  }
+
+  .top {
+    color: var(--volt);
+  }
+
+  .wordmark {
+    font-size: 23.5vw;
+    line-height: 0.78;
+    text-align: center;
+    letter-spacing: -0.01em;
+    margin-top: 2rem;
+    color: transparent;
+    -webkit-text-stroke: 1px var(--line);
+    user-select: none;
+  }
+
+  .legal {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 1.5rem;
+    color: var(--muted);
+  }
+
+  @media (min-width: 960px) {
+    .grid {
+      grid-template-columns: 1.6fr repeat(4, 1fr);
+    }
+
+    .brand-col {
+      grid-column: auto;
+    }
+  }
+</style>

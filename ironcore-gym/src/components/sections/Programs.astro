@@ -1,0 +1,173 @@
+---
+import SectionHeading from '@/components/ui/SectionHeading.astro';
+import { programs } from '@/data/programs';
+---
+
+<section id="programas" class="section" aria-labelledby="programas-title">
+  <div class="container">
+    <SectionHeading
+      index="01"
+      label="Programas"
+      id="programas-title"
+      intro="Seis disciplinas, una sola filosofía: técnica antes que carga y progreso que se puede medir."
+    >
+      Seis formas de <span class="accent">romper</span> tu rutina
+    </SectionHeading>
+
+    <ol role="list" class="list">
+      {
+        programs.map((p, i) => (
+          <li class="row" data-reveal style={`--delay: ${i % 3}`}>
+            <span class="num mono">{String(i + 1).padStart(2, '0')}</span>
+            <div class="name">
+              <h3 class="display">{p.name}</h3>
+              <p class="tagline mono">{p.tagline}</p>
+            </div>
+            <p class="desc">{p.description}</p>
+            <dl class="meta">
+              <div>
+                <dt class="mono">Intensidad</dt>
+                <dd>
+                  <span class="meter" role="img" aria-label={`${p.intensity} de 5`}>
+                    {[1, 2, 3, 4, 5].map((n) => (
+                      <span class:list={['pip', { on: n <= p.intensity }]} />
+                    ))}
+                  </span>
+                </dd>
+              </div>
+              <div>
+                <dt class="mono">Duración</dt>
+                <dd>{p.duration} min</dd>
+              </div>
+              <div>
+                <dt class="mono">Nivel</dt>
+                <dd>{p.level}</dd>
+              </div>
+            </dl>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<style>
+  .list {
+    border-top: 1px solid var(--line);
+  }
+
+  .row {
+    position: relative;
+    display: grid;
+    gap: 1rem 2rem;
+    padding: clamp(1.75rem, 3vw, 2.5rem) 0;
+    border-bottom: 1px solid var(--line);
+    isolation: isolate;
+  }
+
+  .row::before {
+    content: '';
+    position: absolute;
+    inset: 0 calc(var(--gutter) * -1);
+    z-index: -1;
+    background: var(--volt);
+    clip-path: inset(0 100% 0 0);
+    transition: clip-path 0.6s var(--ease);
+  }
+
+  .num {
+    color: var(--volt);
+  }
+
+  .name h3 {
+    font-size: var(--step-3);
+    line-height: 0.9;
+  }
+
+  .tagline {
+    margin-top: 0.6rem;
+    color: var(--muted);
+  }
+
+  .desc {
+    color: var(--bone-2);
+    max-width: 48ch;
+  }
+
+  .meta {
+    display: grid;
+    gap: 0.65rem;
+    align-content: start;
+    font-size: var(--step--1);
+  }
+
+  .meta div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-bottom: 0.65rem;
+    border-bottom: 1px dashed var(--line);
+  }
+
+  .meta dt {
+    color: var(--muted);
+  }
+
+  .meter {
+    display: inline-flex;
+    gap: 4px;
+  }
+
+  .pip {
+    width: 14px;
+    height: 6px;
+    background: var(--line);
+    transform: skewX(-20deg);
+  }
+
+  .pip.on {
+    background: var(--volt);
+  }
+
+  .num,
+  .tagline,
+  .desc,
+  .meta dt,
+  .meta div,
+  .pip,
+  h3 {
+    transition:
+      color 0.4s var(--ease),
+      background-color 0.4s var(--ease),
+      border-color 0.4s var(--ease);
+  }
+
+  @media (hover: hover) {
+    .row:hover::before {
+      clip-path: inset(0);
+    }
+
+    .row:hover :is(h3, .num, .desc, .tagline, .meta, .meta dt) {
+      color: var(--ink);
+    }
+
+    .row:hover .meta div {
+      border-color: rgb(11 11 12 / 0.25);
+    }
+
+    .row:hover .pip {
+      background: rgb(11 11 12 / 0.2);
+    }
+
+    .row:hover .pip.on {
+      background: var(--ink);
+    }
+  }
+
+  @media (min-width: 900px) {
+    .row {
+      grid-template-columns: 4rem 1.1fr 1.4fr 1fr;
+      align-items: start;
+    }
+  }
+</style>

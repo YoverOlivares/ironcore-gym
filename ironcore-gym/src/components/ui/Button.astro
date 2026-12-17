@@ -1,0 +1,119 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+type Props = (HTMLAttributes<'a'> & HTMLAttributes<'button'>) & {
+  href?: string;
+  variant?: 'primary' | 'ghost' | 'ink';
+  size?: 'sm' | 'md' | 'lg';
+  arrow?: boolean;
+};
+
+const { href, variant = 'primary', size = 'md', arrow = true, class: className, ...rest } = Astro.props;
+const Tag = href ? 'a' : 'button';
+---
+
+<Tag href={href} class:list={['btn', `btn--${variant}`, `btn--${size}`, className]} {...rest}>
+  <span class="label"><slot /></span>
+  {
+    arrow && (
+      <svg class="arrow" viewBox="0 0 20 20" aria-hidden="true">
+        <path d="M4 10h12M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" />
+      </svg>
+    )
+  }
+</Tag>
+
+<style>
+  .btn {
+    --pad-y: 1rem;
+    --pad-x: 1.6rem;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    padding: var(--pad-y) var(--pad-x);
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    line-height: 1;
+    border: 1.5px solid transparent;
+    border-radius: 999px;
+    overflow: hidden;
+    isolation: isolate;
+    transition:
+      color 0.35s var(--ease),
+      border-color 0.35s var(--ease);
+  }
+
+  .btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    transform: translateY(101%);
+    transition: transform 0.45s var(--ease);
+  }
+
+  .btn:hover::before {
+    transform: none;
+  }
+
+  .arrow {
+    width: 1.1em;
+    height: 1.1em;
+    transition: transform 0.35s var(--ease);
+  }
+
+  .btn:hover .arrow {
+    transform: translateX(4px);
+  }
+
+  .btn--sm {
+    --pad-y: 0.7rem;
+    --pad-x: 1.15rem;
+  }
+
+  .btn--lg {
+    --pad-y: 1.25rem;
+    --pad-x: 2rem;
+    font-size: var(--step-0);
+  }
+
+  .btn--primary {
+    background: var(--volt);
+    color: var(--ink);
+  }
+
+  .btn--primary::before {
+    background: var(--bone);
+  }
+
+  .btn--ghost {
+    border-color: currentColor;
+  }
+
+  .btn--ghost::before {
+    background: var(--volt);
+  }
+
+  .btn--ghost:hover {
+    color: var(--ink);
+    border-color: var(--volt);
+  }
+
+  .btn--ink {
+    background: var(--ink);
+    color: var(--bone);
+  }
+
+  .btn--ink::before {
+    background: var(--bone);
+  }
+
+  .btn--ink:hover {
+    color: var(--ink);
+  }
+</style>

@@ -1,0 +1,759 @@
+---
+import GymiMascot from './GymiMascot.astro';
+import { gymi } from '@/data/gymi';
+import { site } from '@/data/site';
+
+// URL del chat de n8n. Solo se acepta http(s); si falta, Gymi avisa de que no está conectado.
+const rawEndpoint = (import.meta.env.PUBLIC_GYMI_WEBHOOK_URL ?? '').trim();
+const endpoint = /^https?:\/\//.test(rawEndpoint) ? rawEndpoint : '';
+
+const config = {
+  endpoint,
+  whatsapp: site.contact.whatsapp,
+  greeting: gymi.greeting,
+  offline: gymi.offline,
+  error: gymi.error,
+  maxLength: gymi.maxLength,
+  timeoutMs: gymi.timeoutMs,
+};
+// Escapa "<" para que ningún texto pueda cerrar la etiqueta <script> (ver auditoría B1).
+const configJson = JSON.stringify(config).replace(/</g, '\\u003c');
+---
+
+<div class="gymi" data-gymi>
+  <script type="application/json" data-gymi-config set:html={configJson} />
+
+  <p class="gymi-hint" data-gymi-hint hidden>
+    <button type="button" class="gymi-hint__text" data-gymi-hint-open>{gymi.hint}</button>
+    <button type="button" class="gymi-hint__close" data-gymi-hint-close aria-label="Ocultar mensaje de Gymi">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"></path></svg>
+    </button>
+  </p>
+
+  <button
+    type="button"
+    class="gymi-fab"
+    aria-expanded="false"
+    aria-controls="gymi-panel"
+    data-gymi-fab
+  >
+    <span class="sr-only" data-gymi-fab-label>Abrir chat con {gymi.name}</span>
+    <span class="gymi-fab__shadow" aria-hidden="true"></span>
+    <span class="gymi-fab__float">
+      <span class="gymi-fab__tilt">
+        <GymiMascot />
+      </span>
+    </span>
+  </button>
+
+  <section
+    id="gymi-panel"
+    class="gymi-panel"
+    role="dialog"
+    aria-modal="false"
+    aria-labelledby="gymi-title"
+    tabindex="-1"
+    hidden
+    data-gymi-panel
+  >
+    <header class="gymi-head">
+      <span class="gymi-head__avatar" aria-hidden="true"><GymiMascot /></span>
+      <div class="gymi-head__text">
+        <h2 id="gymi-title" class="gymi-head__title">{gymi.name}</h2>
+        <p class="gymi-head__status"><span class="gymi-dot" aria-hidden="true"></span>{gymi.tagline}</p>
+      </div>
+      <button type="button" class="gymi-icon-btn" data-gymi-reset aria-label="Empezar una conversación nueva" title="Empezar de nuevo">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10a6 6 0 1 0 1.8-4.3M4 4v3.5h3.5"></path></svg>
+      </button>
+      <button type="button" class="gymi-icon-btn" data-gymi-close aria-label="Cerrar chat" title="Cerrar">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"></path></svg>
+      </button>
+    </header>
+
+    <ol class="gymi-log" role="log" aria-live="polite" aria-label={`Conversación con ${gymi.name}`} data-gymi-log></ol>
+
+    <div class="gymi-suggestions" data-gymi-suggestions>
+      {
+        gymi.suggestions.map((text) => (
+          <button type="button" class="gymi-chip" data-gymi-suggestion>
+            {text}
+          </button>
+        ))
+      }
+    </div>
+
+    <form class="gymi-composer" data-gymi-form>
+      <label class="sr-only" for="gymi-input">Escribe tu mensaje para {gymi.name}</label>
+      <textarea
+        id="gymi-input"
+        class="gymi-input"
+        rows="1"
+        maxlength={gymi.maxLength}
+        placeholder="Pregúntale a Gymi…"
+        autocomplete="off"
+        enterkeyhint="send"
+        data-gymi-input></textarea>
+      <button type="submit" class="gymi-send" aria-label="Enviar mensaje" data-gymi-send>
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"></path></svg>
+      </button>
+    </form>
+    <p class="gymi-disclaimer">{gymi.disclaimer}</p>
+  </section>
+</div>
+
+<script>
+  import { initGymi } from './gymi-chat';
+
+  const root = document.querySelector<HTMLElement>('[data-gymi]');
+  if (root) initGymi(root);
+</script>
+
+<style is:global>
+  /* ---------- Mascota (SVG) ---------- */
+  .gymi-mascot {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  .gymi-mascot .gm-bar {
+    fill: var(--bone-2);
+    stroke: var(--ink);
+    stroke-width: 2.5;
+  }
+
+  .gymi-mascot .gm-plate {
+    fill: var(--volt);
+    stroke: var(--ink);
+    stroke-width: 2.5;
+  }
+
+  .gymi-mascot .gm-plate--inner {
+    fill: var(--volt-dim);
+  }
+
+  .gymi-mascot .gm-shine {
+    fill: #fff;
+    opacity: 0.5;
+  }
+
+  .gymi-mascot .gm-grip {
+    fill: var(--bone);
+    stroke: var(--ink);
+    stroke-width: 2.5;
+  }
+
+  .gymi-mascot .gm-eyes {
+    fill: var(--ink);
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: transform 0.12s ease-out;
+  }
+
+  .gymi-mascot .gm-glint {
+    fill: #fff;
+  }
+
+  .gymi-mascot .gm-eyes-happy {
+    display: none;
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 2.4;
+    stroke-linecap: round;
+  }
+
+  .gymi-mascot .gm-cheek {
+    fill: #ff8f7a;
+    opacity: 0.6;
+  }
+
+  .gymi-mascot .gm-mouth {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 2.3;
+    stroke-linecap: round;
+  }
+
+  .gymi.is-blinking .gymi-fab .gm-eyes {
+    transform: scaleY(0.12);
+  }
+
+  .gymi[data-open] .gymi-fab .gm-eyes {
+    display: none;
+  }
+
+  .gymi[data-open] .gymi-fab .gm-eyes-happy {
+    display: inline;
+  }
+
+  /* ---------- Botón flotante ---------- */
+  .gymi-fab {
+    position: fixed;
+    right: max(1rem, env(safe-area-inset-right));
+    bottom: max(0.75rem, env(safe-area-inset-bottom));
+    z-index: 45;
+    display: grid;
+    place-items: center;
+    width: 92px;
+    height: 80px;
+    padding: 0;
+    border-radius: 24px;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .gymi-fab__float {
+    display: block;
+    width: 80px;
+    animation: gymi-bob 3.6s ease-in-out infinite;
+  }
+
+  .gymi-fab__tilt {
+    display: block;
+    transition: transform 0.35s var(--ease);
+    filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.45));
+  }
+
+  .gymi-fab__shadow {
+    position: absolute;
+    bottom: 6px;
+    left: 50%;
+    width: 52px;
+    height: 8px;
+    margin-left: -26px;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.5);
+    filter: blur(2px);
+    animation: gymi-shadow 3.6s ease-in-out infinite;
+  }
+
+  .gymi-fab:hover .gymi-fab__tilt,
+  .gymi-fab:focus-visible .gymi-fab__tilt {
+    transform: translateY(-4px) rotate(-9deg) scale(1.06);
+  }
+
+  .gymi-fab:active .gymi-fab__tilt {
+    transform: scale(0.94);
+  }
+
+  .gymi[data-busy] .gymi-fab__tilt {
+    animation: gymi-curl 0.9s ease-in-out infinite;
+  }
+
+  body[data-locked] .gymi-fab,
+  body[data-locked] .gymi-hint {
+    visibility: hidden;
+  }
+
+  @keyframes gymi-bob {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-6px);
+    }
+  }
+
+  @keyframes gymi-shadow {
+    0%,
+    100% {
+      transform: scaleX(1);
+      opacity: 1;
+    }
+    50% {
+      transform: scaleX(0.8);
+      opacity: 0.6;
+    }
+  }
+
+  @keyframes gymi-curl {
+    0%,
+    100% {
+      transform: rotate(-10deg) translateY(-2px);
+    }
+    50% {
+      transform: rotate(10deg) translateY(-8px);
+    }
+  }
+
+  /* ---------- Globo de saludo ---------- */
+  .gymi-hint {
+    position: fixed;
+    right: calc(max(1rem, env(safe-area-inset-right)) + 96px);
+    bottom: calc(max(0.75rem, env(safe-area-inset-bottom)) + 40px);
+    z-index: 45;
+    display: flex;
+    align-items: flex-start;
+    max-width: min(240px, calc(100vw - 9rem));
+    border-radius: 16px 16px 4px 16px;
+    background: var(--bone);
+    color: var(--ink);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 0.3s var(--ease),
+      transform 0.4s var(--ease);
+  }
+
+  @starting-style {
+    .gymi-hint {
+      opacity: 0;
+      transform: translateY(8px) scale(0.95);
+    }
+  }
+
+  .gymi-hint__text {
+    padding: 0.65rem 0.4rem 0.65rem 0.9rem;
+    font-size: var(--step--1);
+    font-weight: 600;
+    line-height: 1.35;
+    text-align: left;
+    color: inherit;
+  }
+
+  .gymi-hint__close {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    margin: 0.25rem 0.25rem 0 0;
+    border-radius: 8px;
+    color: var(--muted-dark);
+  }
+
+  .gymi-hint__close:hover {
+    color: var(--ink);
+    background: var(--bone-2);
+  }
+
+  .gymi-hint__close svg {
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+
+  /* ---------- Panel del chat ---------- */
+  .gymi-panel {
+    position: fixed;
+    right: max(1rem, env(safe-area-inset-right));
+    bottom: calc(max(0.75rem, env(safe-area-inset-bottom)) + 88px);
+    z-index: 60;
+    display: flex;
+    flex-direction: column;
+    width: min(392px, calc(100vw - 2rem));
+    height: min(620px, calc(100dvh - var(--header-h) - 120px));
+    min-height: 360px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    background: var(--ink-2);
+    color: var(--bone);
+    box-shadow:
+      0 28px 70px rgba(0, 0, 0, 0.6),
+      0 0 0 1px rgba(214, 255, 58, 0.05);
+    transform-origin: bottom right;
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 0.22s var(--ease),
+      transform 0.3s var(--ease);
+  }
+
+  @starting-style {
+    .gymi-panel {
+      opacity: 0;
+      transform: translateY(14px) scale(0.96);
+    }
+  }
+
+  .gymi-panel:focus {
+    outline: none;
+  }
+
+  .gymi-head {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.85rem 0.85rem 0.85rem 1rem;
+    border-bottom: 1px solid var(--line-soft);
+    background: var(--ink-3);
+  }
+
+  .gymi-head__avatar {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 44px;
+    border-radius: 12px;
+    background: var(--ink);
+    border: 1px solid var(--line);
+  }
+
+  .gymi-head__avatar .gymi-mascot {
+    width: 40px;
+  }
+
+  .gymi[data-busy] .gymi-head__avatar .gymi-mascot {
+    animation: gymi-curl 0.9s ease-in-out infinite;
+  }
+
+  .gymi-head__text {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .gymi-head__title {
+    font-family: var(--font-display);
+    font-size: 1.45rem;
+    letter-spacing: 0.02em;
+    line-height: 1;
+    text-transform: uppercase;
+  }
+
+  .gymi-head__status {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: 0.3rem;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .gymi-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--volt);
+  }
+
+  .gymi-icon-btn {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    color: var(--bone-2);
+    transition:
+      border-color 0.2s,
+      color 0.2s;
+  }
+
+  .gymi-icon-btn:hover {
+    border-color: var(--volt);
+    color: var(--volt);
+  }
+
+  .gymi-icon-btn svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.9;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* ---------- Mensajes ---------- */
+  .gymi-log {
+    position: relative;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    margin: 0;
+    padding: 1rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    list-style: none;
+    scrollbar-width: thin;
+    scrollbar-color: var(--line) transparent;
+  }
+
+  .gymi-msg {
+    display: flex;
+    max-width: 88%;
+  }
+
+  .gymi-msg--user {
+    align-self: flex-end;
+  }
+
+  .gymi-bubble {
+    padding: 0.7rem 0.9rem;
+    border-radius: 16px;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+
+  .gymi-msg--bot .gymi-bubble {
+    border: 1px solid var(--line-soft);
+    border-bottom-left-radius: 6px;
+    background: var(--ink-3);
+  }
+
+  .gymi-msg--user .gymi-bubble {
+    border-bottom-right-radius: 6px;
+    background: var(--volt);
+    color: var(--ink);
+    font-weight: 500;
+    white-space: pre-wrap;
+  }
+
+  .gymi-msg--error .gymi-bubble {
+    border-color: color-mix(in srgb, var(--alert) 55%, transparent);
+  }
+
+  .gymi-bubble p + p,
+  .gymi-bubble p + ul,
+  .gymi-bubble p + ol,
+  .gymi-bubble ul + p,
+  .gymi-bubble ol + p {
+    margin-top: 0.55em;
+  }
+
+  .gymi-bubble ul,
+  .gymi-bubble ol {
+    margin: 0;
+    padding-left: 1.15em;
+  }
+
+  .gymi-bubble li + li {
+    margin-top: 0.25em;
+  }
+
+  .gymi-bubble li::marker {
+    color: var(--volt);
+  }
+
+  .gymi-msg--bot strong {
+    color: var(--volt);
+    font-weight: 600;
+  }
+
+  .gymi-bubble a {
+    color: var(--volt);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .gymi-bubble a.gymi-wa {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin: 0.2rem 0;
+    padding: 0.3rem 0.7rem;
+    border: 1px solid var(--volt);
+    border-radius: 999px;
+    background: rgba(214, 255, 58, 0.1);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-decoration: none;
+    text-transform: uppercase;
+  }
+
+  .gymi-bubble a.gymi-wa:hover {
+    background: var(--volt);
+    color: var(--ink);
+  }
+
+  .gymi-retry {
+    display: inline-block;
+    margin-top: 0.5rem;
+    padding: 0.3rem 0.7rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--bone-2);
+  }
+
+  .gymi-retry:hover {
+    border-color: var(--volt);
+    color: var(--volt);
+  }
+
+  .gymi-typing {
+    display: inline-flex;
+    gap: 5px;
+    padding: 0.3rem 0.1rem;
+  }
+
+  .gymi-typing i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--volt);
+    animation: gymi-typing 1s ease-in-out infinite;
+  }
+
+  .gymi-typing i:nth-child(2) {
+    animation-delay: 0.15s;
+  }
+
+  .gymi-typing i:nth-child(3) {
+    animation-delay: 0.3s;
+  }
+
+  @keyframes gymi-typing {
+    0%,
+    60%,
+    100% {
+      transform: translateY(0);
+      opacity: 0.45;
+    }
+    30% {
+      transform: translateY(-5px);
+      opacity: 1;
+    }
+  }
+
+  /* ---------- Sugerencias y caja de texto ---------- */
+  .gymi-suggestions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    padding: 0 1rem 0.8rem;
+  }
+
+  .gymi-chip {
+    padding: 0.45rem 0.8rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font-size: 0.82rem;
+    line-height: 1.25;
+    text-align: left;
+    color: var(--bone-2);
+    transition:
+      border-color 0.2s,
+      color 0.2s;
+  }
+
+  .gymi-chip:hover {
+    border-color: var(--volt);
+    color: var(--volt);
+  }
+
+  .gymi-composer {
+    display: flex;
+    align-items: flex-end;
+    gap: 0.5rem;
+    padding: 0.75rem 0.85rem 0.5rem;
+    border-top: 1px solid var(--line-soft);
+  }
+
+  .gymi-input {
+    flex: 1;
+    min-height: 44px;
+    max-height: 140px;
+    padding: 0.62rem 0.85rem;
+    border: 1px solid var(--line);
+    border-radius: 13px;
+    background: var(--ink);
+    font-size: 1rem;
+    line-height: 1.4;
+    resize: none;
+    field-sizing: content;
+  }
+
+  .gymi-input::placeholder {
+    color: var(--muted-dark);
+  }
+
+  .gymi-input:focus-visible {
+    outline: none;
+    border-color: var(--volt);
+  }
+
+  .gymi-send {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 13px;
+    background: var(--volt);
+    color: var(--ink);
+    transition:
+      opacity 0.2s,
+      transform 0.2s var(--ease);
+  }
+
+  .gymi-send:hover:not(:disabled) {
+    transform: translateX(2px);
+  }
+
+  .gymi-send:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+  }
+
+  .gymi-send svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .gymi-disclaimer {
+    padding: 0 1rem 0.7rem;
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    letter-spacing: 0.03em;
+    text-align: center;
+    color: var(--muted-dark);
+  }
+
+  /* ---------- Móvil: el chat ocupa la pantalla ---------- */
+  @media (max-width: 599px) {
+    .gymi-panel {
+      inset: 0;
+      width: 100%;
+      height: 100dvh;
+      min-height: 0;
+      border: 0;
+      border-radius: 0;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    .gymi[data-open] .gymi-fab {
+      visibility: hidden;
+    }
+
+    body[data-gymi-open] {
+      overflow: hidden;
+    }
+
+    .gymi-fab {
+      width: 80px;
+      height: 70px;
+    }
+
+    .gymi-fab__float {
+      width: 68px;
+    }
+
+    .gymi-hint {
+      right: calc(max(1rem, env(safe-area-inset-right)) + 82px);
+      bottom: calc(max(0.75rem, env(safe-area-inset-bottom)) + 34px);
+    }
+  }
+</style>

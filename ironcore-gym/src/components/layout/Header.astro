@@ -1,0 +1,238 @@
+---
+import Logo from '@/components/ui/Logo.astro';
+import Button from '@/components/ui/Button.astro';
+import { nav } from '@/data/site';
+---
+
+<header class="header" data-header>
+  <div class="container bar">
+    <a href="/" class="brand" aria-label="IronCore Gym, ir al inicio">
+      <Logo />
+    </a>
+
+    <nav class="nav" id="menu" aria-label="Principal">
+      <ul role="list" class="links">
+        {
+          nav.map((item, i) => (
+            <li>
+              <a href={item.href} class="link" data-menu-link>
+                <span class="num mono">0{i + 1}</span>
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <Button href="#contacto" size="sm" class="cta" data-menu-link>Clase gratis</Button>
+    </nav>
+
+    <button class="toggle" type="button" aria-expanded="false" aria-controls="menu" data-menu-toggle>
+      <span class="sr-only" data-menu-label>Abrir menú</span>
+      <span class="bars" aria-hidden="true"><span></span><span></span></span>
+    </button>
+  </div>
+</header>
+
+<style>
+  .header {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 50;
+    height: var(--header-h);
+    transition:
+      background-color 0.4s var(--ease),
+      border-color 0.4s var(--ease);
+    border-bottom: 1px solid transparent;
+  }
+
+  .header[data-scrolled],
+  .header[data-open] {
+    background: color-mix(in srgb, var(--ink) 86%, transparent);
+    backdrop-filter: blur(14px) saturate(1.4);
+    -webkit-backdrop-filter: blur(14px) saturate(1.4);
+    border-color: var(--line-soft);
+  }
+
+  .bar {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+  }
+
+  .brand {
+    position: relative;
+    z-index: 2;
+  }
+
+  .nav {
+    display: flex;
+    align-items: center;
+    gap: 2.5rem;
+  }
+
+  .links {
+    display: flex;
+    gap: 2rem;
+  }
+
+  .link {
+    position: relative;
+    font-size: var(--step--1);
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    padding-block: 0.4rem;
+  }
+
+  .link::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1.5px;
+    background: var(--volt);
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform 0.4s var(--ease);
+  }
+
+  .link:hover::after {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+
+  .num {
+    display: none;
+  }
+
+  .toggle {
+    display: none;
+    position: relative;
+    z-index: 2;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+  }
+
+  .bars {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    gap: 6px;
+  }
+
+  .bars span {
+    display: block;
+    width: 18px;
+    height: 1.5px;
+    background: var(--bone);
+    transition: transform 0.4s var(--ease);
+  }
+
+  [data-open] .bars span:first-child {
+    transform: translateY(3.75px) rotate(45deg);
+  }
+
+  [data-open] .bars span:last-child {
+    transform: translateY(-3.75px) rotate(-45deg);
+  }
+
+  @media (max-width: 899px) {
+    .toggle {
+      display: block;
+    }
+
+    .nav {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      height: calc(100dvh - var(--header-h));
+      overflow-y: auto;
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: space-between;
+      gap: 2rem;
+      padding: 2rem var(--gutter) 2.5rem;
+      background: var(--ink);
+      clip-path: inset(0 0 100% 0);
+      visibility: hidden;
+      transition:
+        clip-path 0.6s var(--ease),
+        visibility 0s linear 0.6s;
+    }
+
+    [data-open] .nav {
+      clip-path: inset(0);
+      visibility: visible;
+      transition: clip-path 0.6s var(--ease);
+    }
+
+    .links {
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .link {
+      display: flex;
+      align-items: baseline;
+      gap: 1rem;
+      padding-block: 0.9rem;
+      border-bottom: 1px solid var(--line-soft);
+      font-family: var(--font-display);
+      font-size: var(--step-3);
+      font-weight: 400;
+      text-transform: uppercase;
+      line-height: 1;
+    }
+
+    .link::after {
+      display: none;
+    }
+
+    .num {
+      display: inline;
+      color: var(--volt);
+    }
+
+    .nav :global(.cta) {
+      width: 100%;
+    }
+  }
+</style>
+
+<script>
+  const header = document.querySelector<HTMLElement>('[data-header]')!;
+  const toggle = header.querySelector<HTMLButtonElement>('[data-menu-toggle]')!;
+  const label = header.querySelector<HTMLElement>('[data-menu-label]')!;
+
+  const setOpen = (open: boolean) => {
+    header.toggleAttribute('data-open', open);
+    document.body.toggleAttribute('data-locked', open);
+    toggle.setAttribute('aria-expanded', String(open));
+    label.textContent = open ? 'Cerrar menú' : 'Abrir menú';
+  };
+
+  toggle.addEventListener('click', () => setOpen(!header.hasAttribute('data-open')));
+
+  header.querySelectorAll('[data-menu-link]').forEach((link) => {
+    link.addEventListener('click', () => setOpen(false));
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && header.hasAttribute('data-open')) {
+      setOpen(false);
+      toggle.focus();
+    }
+  });
+
+  matchMedia('(min-width: 900px)').addEventListener('change', (e) => e.matches && setOpen(false));
+
+  const onScroll = () => header.toggleAttribute('data-scrolled', window.scrollY > 24);
+  onScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
+</script>

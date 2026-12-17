@@ -1,0 +1,43 @@
+---
+/**
+ * Gymi: una mancuerna con cara. Los colores y los estados (parpadeo,
+ * ojos felices) están en Gymi.astro, con el prefijo .gm-.
+ */
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<svg
+  class:list={['gymi-mascot', className]}
+  viewBox="0 0 120 80"
+  aria-hidden="true"
+  focusable="false"
+>
+  <rect class="gm-bar" x="2" y="35" width="116" height="10" rx="5"></rect>
+
+  <rect class="gm-plate" x="8" y="10" width="17" height="60" rx="6"></rect>
+  <rect class="gm-plate gm-plate--inner" x="24" y="19" width="10" height="42" rx="4"></rect>
+  <rect class="gm-plate" x="95" y="10" width="17" height="60" rx="6"></rect>
+  <rect class="gm-plate gm-plate--inner" x="86" y="19" width="10" height="42" rx="4"></rect>
+  <rect class="gm-shine" x="12" y="15" width="3.5" height="20" rx="1.75"></rect>
+  <rect class="gm-shine" x="99" y="15" width="3.5" height="20" rx="1.75"></rect>
+
+  <rect class="gm-grip" x="33" y="23" width="54" height="34" rx="15"></rect>
+
+  <g class="gm-eyes">
+    <ellipse cx="51" cy="38" rx="3.4" ry="4.3"></ellipse>
+    <ellipse cx="69" cy="38" rx="3.4" ry="4.3"></ellipse>
+    <circle class="gm-glint" cx="52.3" cy="36.4" r="1.25"></circle>
+    <circle class="gm-glint" cx="70.3" cy="36.4" r="1.25"></circle>
+  </g>
+  <g class="gm-eyes-happy">
+    <path d="M47.4 40 Q51 34.6 54.6 40"></path>
+    <path d="M65.4 40 Q69 34.6 72.6 40"></path>
+  </g>
+  <ellipse class="gm-cheek" cx="44" cy="46.5" rx="3.3" ry="2"></ellipse>
+  <ellipse class="gm-cheek" cx="76" cy="46.5" rx="3.3" ry="2"></ellipse>
+  <path class="gm-mouth" d="M55 46 Q60 51.5 65 46"></path>
+</svg>

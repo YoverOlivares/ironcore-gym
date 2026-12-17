@@ -1,0 +1,98 @@
+---
+import { disciplines } from '@/data/site';
+
+const items = [...disciplines, ...disciplines];
+---
+
+<div class="tape" aria-hidden="true">
+  <div class="band band--back">
+    <div class="track track--reverse">
+      {items.map((d) => <span class="item outline-text">{d}</span>)}
+    </div>
+  </div>
+  <div class="band band--front">
+    <div class="track">
+      {
+        items.map((d) => (
+          <span class="item">
+            {d}
+            <svg class="star" viewBox="0 0 20 20">
+              <path d="M10 0l2.4 7.6L20 10l-7.6 2.4L10 20l-2.4-7.6L0 10l7.6-2.4z" />
+            </svg>
+          </span>
+        ))
+      }
+    </div>
+  </div>
+</div>
+
+<style>
+  .tape {
+    position: relative;
+    padding-block: clamp(3rem, 6vw, 5rem);
+    overflow: hidden;
+    background: var(--ink-2);
+  }
+
+  .band {
+    display: flex;
+    overflow: hidden;
+    padding-block: 1rem;
+    width: 110%;
+    margin-left: -5%;
+  }
+
+  .band--front {
+    position: relative;
+    z-index: 1;
+    background: var(--volt);
+    color: var(--ink);
+    rotate: -2.5deg;
+  }
+
+  .band--back {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    translate: 0 -50%;
+    background: var(--ink-3);
+    --outline-color: var(--muted-dark);
+    rotate: 2deg;
+  }
+
+  .track {
+    display: flex;
+    flex-shrink: 0;
+    gap: 2.5rem;
+    padding-right: 2.5rem;
+    animation: scroll 32s linear infinite;
+  }
+
+  .track--reverse {
+    animation-direction: reverse;
+    animation-duration: 44s;
+  }
+
+  .item {
+    display: inline-flex;
+    align-items: center;
+    gap: 2.5rem;
+    font-family: var(--font-display);
+    font-size: var(--step-3);
+    text-transform: uppercase;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .star {
+    width: 0.45em;
+    height: 0.45em;
+    fill: currentColor;
+  }
+
+  @keyframes scroll {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+</style>

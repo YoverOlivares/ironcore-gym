@@ -1,0 +1,33 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Hero from '@/components/sections/Hero.astro';
+import Marquee from '@/components/sections/Marquee.astro';
+import Programs from '@/components/sections/Programs.astro';
+import Schedule from '@/components/sections/Schedule.astro';
+import Method from '@/components/sections/Method.astro';
+import Coaches from '@/components/sections/Coaches.astro';
+import Pricing from '@/components/sections/Pricing.astro';
+import Testimonials from '@/components/sections/Testimonials.astro';
+import FAQ from '@/components/sections/FAQ.astro';
+import Contact from '@/components/sections/Contact.astro';
+import PhotoBand from '@/components/ui/PhotoBand.astro';
+
+import disciplina from '@/assets/gym/disciplina-crea-resultados.webp';
+---
+
+<BaseLayout>
+  <Hero />
+  <Marquee />
+  <Programs />
+  <Schedule />
+  <Method />
+  <Coaches />
+  <Pricing />
+  <PhotoBand
+    image={disciplina}
+    alt="Sala de pesas con un rack de sentadillas, estantes de mancuernas y un mural que dice «Disciplina crea resultados»."
+  />
+  <Testimonials />
+  <FAQ />
+  <Contact />
+</BaseLayout>

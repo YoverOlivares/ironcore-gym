@@ -1,0 +1,33 @@
+# Secretos y configuración local: nunca se suben
+.env
+.env.*
+!.env.example
+*.local
+
+# Dependencias y resultados de compilar (se regeneran)
+node_modules/
+dist/
+.astro/
+.wrangler/
+
+# Estado del túnel (procesos, registros y dirección temporal)
+gymi/tunel/.run/
+
+# Respaldos de n8n: llevan la base de datos y la clave de cifrado
+n8n/respaldos/
+n8n/archivos/*
+!n8n/archivos/.gitkeep
+
+# Exportaciones antiguas del flujo: incluyen datos del propietario de n8n (correo)
+gymi/versiones-anteriores/
+
+# Borrador anterior del sitio (una sola página), ya reemplazado por ironcore-gym/
+gimnasio.html
+
+# Ajustes locales de Claude Code
+.claude/settings.local.json
+.claude/worktrees/
+
+# Sistema
+.DS_Store
+npm-debug.log*

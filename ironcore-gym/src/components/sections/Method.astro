@@ -1,0 +1,112 @@
+---
+import SectionHeading from '@/components/ui/SectionHeading.astro';
+import { method } from '@/data/method';
+---
+
+<section id="metodo" class="section section--light" aria-labelledby="metodo-title">
+  <div class="container">
+    <SectionHeading
+      index="03"
+      label="Método"
+      id="metodo-title"
+      intro="Un sistema simple que se repite cada mes. Por eso funciona."
+    >
+      Sin atajos. <br />Con método.
+    </SectionHeading>
+
+    <ol role="list" class="steps">
+      {
+        method.map((step, i) => (
+          <li class="step" data-reveal style={`--delay: ${i}`}>
+            <span class="big display outline-text" aria-hidden="true">
+              {String(i + 1).padStart(2, '0')}
+            </span>
+            <p class="when mono">{step.when}</p>
+            <h3 class="display">{step.title}</h3>
+            <p class="desc">{step.description}</p>
+            <ul role="list" class="points">
+              {step.points.map((point) => (
+                <li>{point}</li>
+              ))}
+            </ul>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<style>
+  .steps {
+    display: grid;
+    gap: 3rem 2rem;
+  }
+
+  .step {
+    position: relative;
+    padding-top: 1.5rem;
+    border-top: 2px solid var(--ink);
+  }
+
+  .big {
+    display: block;
+    font-size: clamp(6rem, 14vw, 11rem);
+    line-height: 0.8;
+    margin-bottom: 1.5rem;
+    -webkit-text-stroke-width: 1.5px;
+  }
+
+  .when {
+    display: inline-block;
+    padding: 0.35rem 0.7rem;
+    background: var(--ink);
+    color: var(--volt);
+    border-radius: 999px;
+    margin-bottom: 1.25rem;
+  }
+
+  h3 {
+    font-size: var(--step-3);
+  }
+
+  .desc {
+    margin-top: 1rem;
+    color: var(--muted-dark);
+    max-width: 34ch;
+  }
+
+  .points {
+    margin-top: 1.5rem;
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .points li {
+    display: flex;
+    gap: 0.75rem;
+    align-items: baseline;
+    font-weight: 500;
+  }
+
+  .points li::before {
+    content: '';
+    flex: 0 0 8px;
+    height: 8px;
+    background: var(--ink);
+    transform: rotate(45deg) translateY(-1px);
+  }
+
+  @media (min-width: 860px) {
+    .steps {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .step:nth-child(2) {
+      margin-top: 4rem;
+    }
+
+    .step:nth-child(3) {
+      margin-top: 8rem;
+    }
+  }
+</style>

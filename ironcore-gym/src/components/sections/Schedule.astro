@@ -1,0 +1,347 @@
+---
+import SectionHeading from '@/components/ui/SectionHeading.astro';
+import { schedule } from '@/data/schedule';
+import { site } from '@/data/site';
+
+const spotsLabel = (booked: number, capacity: number) => {
+  const left = capacity - booked;
+  if (left <= 0) return { text: 'Clase llena', tone: 'full' };
+  if (left <= 3) return { text: `Quedan ${left}`, tone: 'low' };
+  return { text: `${left} cupos`, tone: 'ok' };
+};
+---
+
+<section id="horario" class="section section--alt" aria-labelledby="horario-title">
+  <div class="container">
+    <SectionHeading
+      index="02"
+      label="Horario semanal"
+      id="horario-title"
+      intro="Grupos de máximo 24 personas y un coach por sala. Reserva hasta 30 minutos antes."
+    >
+      Elige tu hora. <span class="outline-text">Nosotros</span> el resto
+    </SectionHeading>
+
+    <div class="tabs" data-tabs data-tz={site.timeZone}>
+      <div class="tablist" role="tablist" aria-label="Días de la semana">
+        {
+          schedule.map((d, i) => (
+            <button
+              type="button"
+              role="tab"
+              class="tab"
+              id={`tab-${d.day}`}
+              aria-controls={`panel-${d.day}`}
+              aria-selected={i === 0 ? 'true' : 'false'}
+              tabindex={i === 0 ? 0 : -1}
+              data-day={d.day}
+            >
+              <span class="tab-day display">{d.short}</span>
+              <span class="tab-count mono">{d.sessions.length} clases</span>
+              <span class="today mono">Hoy</span>
+            </button>
+          ))
+        }
+      </div>
+
+      {
+        schedule.map((d, i) => (
+          <div
+            class="panel"
+            role="tabpanel"
+            id={`panel-${d.day}`}
+            aria-labelledby={`tab-${d.day}`}
+            tabindex="0"
+            hidden={i !== 0}
+          >
+            <ul role="list" class="sessions">
+              {d.sessions.map((s) => {
+                const spots = spotsLabel(s.booked, s.capacity);
+                return (
+                  <li class="session">
+                    <time class="time display" datetime={s.time}>
+                      {s.time}
+                    </time>
+                    <div class="what">
+                      <p class="program">{s.program}</p>
+                      <p class="who mono">
+                        {s.coach} · {s.room}
+                      </p>
+                    </div>
+                    <div class="capacity" data-tone={spots.tone}>
+                      <span class="bar" aria-hidden="true">
+                        <span style={`--fill: ${Math.min(s.booked / s.capacity, 1)}`} />
+                      </span>
+                      <span class="spots mono">{spots.text}</span>
+                    </div>
+                    {spots.tone === 'full' ? (
+                      <span class="book book--disabled mono">Lista de espera</span>
+                    ) : (
+                      <a class="book mono" href="#contacto">
+                        Reservar<span class="sr-only">
+                          {' '}
+                          {s.program} el {d.name.toLowerCase()} a las {s.time}
+                        </span>{' '}
+                        →
+                      </a>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .tablist {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(72px, 1fr));
+    overflow-x: auto;
+    scrollbar-width: none;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    margin-bottom: 1.5rem;
+  }
+
+  .tab {
+    position: relative;
+    display: grid;
+    justify-items: start;
+    gap: 0.35rem;
+    padding: 1rem 1.1rem;
+    text-align: left;
+    color: var(--muted);
+    transition:
+      background-color 0.3s var(--ease),
+      color 0.3s var(--ease);
+  }
+
+  .tab + .tab {
+    border-left: 1px solid var(--line);
+  }
+
+  .tab:hover {
+    color: var(--bone);
+  }
+
+  .tab[aria-selected='true'] {
+    background: var(--volt);
+    color: var(--ink);
+  }
+
+  .tab-day {
+    font-size: var(--step-2);
+  }
+
+  .tab-count {
+    font-size: 0.65rem;
+    opacity: 0.8;
+  }
+
+  .today {
+    display: none;
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    font-size: 0.6rem;
+    padding: 0.15rem 0.4rem;
+    border-radius: 999px;
+    border: 1px solid currentColor;
+  }
+
+  .tab[data-today] .today {
+    display: inline-block;
+  }
+
+  @media (max-width: 1099px) {
+    .today {
+      top: 0.45rem;
+      right: 0.45rem;
+      width: 7px;
+      height: 7px;
+      padding: 0;
+      border: 0;
+      background: currentColor;
+      font-size: 0;
+    }
+  }
+
+  .panel:focus-visible {
+    outline-offset: 6px;
+  }
+
+  .sessions {
+    border-top: 1px solid var(--line);
+  }
+
+  .session {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 0.75rem 1.5rem;
+    padding: 1.25rem 0;
+    border-bottom: 1px solid var(--line);
+    animation: fade 0.5s var(--ease) both;
+  }
+
+  .session:nth-child(2) { animation-delay: 0.04s; }
+  .session:nth-child(3) { animation-delay: 0.08s; }
+  .session:nth-child(4) { animation-delay: 0.12s; }
+  .session:nth-child(5) { animation-delay: 0.16s; }
+  .session:nth-child(6) { animation-delay: 0.2s; }
+
+  @keyframes fade {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+
+  .time {
+    font-size: var(--step-2);
+    color: var(--bone);
+    min-width: 4.5ch;
+  }
+
+  .program {
+    font-size: var(--step-1);
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  .who {
+    color: var(--muted);
+    margin-top: 0.25rem;
+    text-transform: none;
+    letter-spacing: 0.02em;
+  }
+
+  .capacity {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    grid-column: 1 / -1;
+  }
+
+  .bar {
+    position: relative;
+    flex: 1;
+    max-width: 160px;
+    height: 4px;
+    background: var(--line);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .bar span {
+    position: absolute;
+    inset: 0;
+    background: var(--bone-2);
+    transform: scaleX(var(--fill));
+    transform-origin: left;
+  }
+
+  .spots {
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  [data-tone='low'] .bar span {
+    background: var(--volt);
+  }
+
+  [data-tone='low'] .spots {
+    color: var(--volt);
+  }
+
+  [data-tone='full'] .bar span {
+    background: var(--alert);
+  }
+
+  [data-tone='full'] .spots {
+    color: var(--alert);
+  }
+
+  .book {
+    grid-column: 1 / -1;
+    justify-self: start;
+    padding: 0.6rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    transition:
+      background-color 0.3s var(--ease),
+      color 0.3s var(--ease),
+      border-color 0.3s var(--ease);
+  }
+
+  a.book:hover {
+    background: var(--volt);
+    border-color: var(--volt);
+    color: var(--ink);
+  }
+
+  .book--disabled {
+    color: var(--muted);
+    border-style: dashed;
+  }
+
+  @media (min-width: 760px) {
+    .session {
+      grid-template-columns: 8rem 1fr 15rem 11rem;
+    }
+
+    .capacity,
+    .book {
+      grid-column: auto;
+    }
+
+    .book {
+      justify-self: end;
+    }
+  }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-tabs]');
+
+  if (root) {
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+
+    const select = (tab: HTMLButtonElement, focus = false) => {
+      for (const t of tabs) {
+        const active = t === tab;
+        t.setAttribute('aria-selected', String(active));
+        t.tabIndex = active ? 0 : -1;
+        document.getElementById(t.getAttribute('aria-controls')!)!.hidden = !active;
+      }
+      if (focus) tab.focus();
+    };
+
+    tabs.forEach((tab, i) => {
+      tab.addEventListener('click', () => select(tab));
+      tab.addEventListener('keydown', (e) => {
+        const keys: Record<string, number> = {
+          ArrowRight: (i + 1) % tabs.length,
+          ArrowLeft: (i - 1 + tabs.length) % tabs.length,
+          Home: 0,
+          End: tabs.length - 1,
+        };
+        if (!(e.key in keys)) return;
+        e.preventDefault();
+        select(tabs[keys[e.key]], true);
+      });
+    });
+
+    const weekday = new Intl.DateTimeFormat('en-US', { timeZone: root.dataset.tz, weekday: 'short' }).format(new Date());
+    const today = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(weekday);
+    const todayTab = tabs.find((t) => Number(t.dataset.day) === today);
+    if (todayTab) {
+      todayTab.setAttribute('data-today', '');
+      select(todayTab);
+    }
+  }
+</script>

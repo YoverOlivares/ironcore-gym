@@ -1,0 +1,122 @@
+# n8n autoalojado en esta Mac: n8n + PostgreSQL 18 + task runners externos (JavaScript y Python).
+# Basado en el ejemplo oficial de n8n: github.com/n8n-io/n8n-hosting (docker-compose/withPostgres).
+# Versiones y secretos viven en .env. Para actualizar n8n, mira README.md.
+name: n8n
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
+services:
+  postgres:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_NON_ROOT_USER: ${POSTGRES_NON_ROOT_USER}
+      POSTGRES_NON_ROOT_PASSWORD: ${POSTGRES_NON_ROOT_PASSWORD}
+      # postgres:18 cambió su carpeta de datos por defecto; fijarla mantiene estable el volumen.
+      PGDATA: /var/lib/postgresql/data
+      TZ: ${GENERIC_TIMEZONE}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init-data.sh:/docker-entrypoint-initdb.d/init-data.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h localhost -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    # Apagado "smart": espera a que n8n cierre sus conexiones antes de salir. Al apagar la VM, Docker
+    # detiene todos los contenedores a la vez y el apagado rápido por defecto dejaba colgado a n8n.
+    stop_signal: SIGTERM
+    stop_grace_period: 45s
+    logging: *logging
+
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:${N8N_VERSION}
+    restart: unless-stopped
+    # Solo accesible desde esta Mac: no se expone a la red local.
+    ports:
+      - "127.0.0.1:${N8N_HOST_PORT:-5678}:5678"
+    # El DNS de Colima no responde las consultas IPv6 (AAAA) y la imagen Alpine de n8n
+    # da por fallida toda la búsqueda (error EAI_AGAIN). Se usan DNS públicos.
+    dns: [1.1.1.1, 8.8.8.8]
+    environment:
+      # Base de datos (usuario sin privilegios de superusuario, creado por init-data.sh)
+      DB_TYPE: postgresdb
+      DB_POSTGRESDB_HOST: postgres
+      DB_POSTGRESDB_PORT: 5432
+      DB_POSTGRESDB_DATABASE: ${POSTGRES_DB}
+      DB_POSTGRESDB_USER: ${POSTGRES_NON_ROOT_USER}
+      DB_POSTGRESDB_PASSWORD: ${POSTGRES_NON_ROOT_PASSWORD}
+      # Clave que cifra las credenciales guardadas en n8n. Sin ella no se pueden recuperar.
+      N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY}
+      N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS: "true"
+      # Zona horaria de los flujos (Schedule Trigger, $now) y del contenedor
+      GENERIC_TIMEZONE: ${GENERIC_TIMEZONE}
+      TZ: ${GENERIC_TIMEZONE}
+      # Direcciones con las que n8n arma los enlaces del editor y de los webhooks
+      N8N_EDITOR_BASE_URL: http://localhost:${N8N_HOST_PORT:-5678}/
+      N8N_WEBHOOK_URL: http://localhost:${N8N_HOST_PORT:-5678}/
+      # Se entra por http://localhost y el tráfico no sale de la Mac.
+      # Si algún día lo publicas con HTTPS, cámbialo a "true".
+      N8N_SECURE_COOKIE: "false"
+      # El Code node se ejecuta aislado en el contenedor n8n-runners
+      N8N_RUNNERS_MODE: external
+      N8N_RUNNERS_AUTH_TOKEN: ${RUNNERS_AUTH_TOKEN}
+      N8N_RUNNERS_BROKER_LISTEN_ADDRESS: 0.0.0.0
+      # Carpeta compartida con la Mac (~/n8n/archivos) para leer y escribir archivos desde los flujos
+      N8N_RESTRICT_FILE_ACCESS_TO: /home/node/.n8n-files
+      # Sin telemetría
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      # La VM de Colima no tiene salida IPv6: se intenta primero IPv4 (si no, las
+      # llamadas a OpenAI, Telegram, etc. se quedan en timeout).
+      NODE_OPTIONS: --dns-result-order=ipv4first
+    volumes:
+      - n8n_data:/home/node/.n8n
+      - ./archivos:/home/node/.n8n-files
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://127.0.0.1:5678/healthz/readiness', r => process.exit(r.statusCode === 200 ? 0 : 1)).on('error', () => process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+    # n8n espera hasta 30 s a que terminen las ejecuciones en curso al detenerse
+    stop_grace_period: 30s
+    logging: *logging
+
+  n8n-runners:
+    # Debe usar exactamente la misma versión que n8n (esta imagen solo se publica en Docker Hub)
+    image: n8nio/runners:${N8N_VERSION}
+    restart: unless-stopped
+    dns: [1.1.1.1, 8.8.8.8]
+    environment:
+      N8N_RUNNERS_AUTH_TOKEN: ${RUNNERS_AUTH_TOKEN}
+      N8N_RUNNERS_TASK_BROKER_URI: http://n8n:5679
+      # Apaga los runners tras 15 s sin trabajo para ahorrar memoria; vuelven solos cuando hacen falta.
+      N8N_RUNNERS_AUTO_SHUTDOWN_TIMEOUT: 15
+      NODE_OPTIONS: --dns-result-order=ipv4first
+      GENERIC_TIMEZONE: ${GENERIC_TIMEZONE}
+      TZ: ${GENERIC_TIMEZONE}
+    depends_on:
+      n8n:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:5680/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    logging: *logging
+
+volumes:
+  n8n_data:
+  postgres_data:
